@@ -1,15 +1,31 @@
 class Solution {
 public:
-    int coinChange(vector<int>& coins, int amount) {
-        vector<int> dp(amount + 1, 1e9);
-        dp[0] = 0;
+    int solve(vector<int>& coins, int amount, vector<int>& dp)
+    {
+        if(amount==0) return 0;
+        if(amount<0) return 1e9;
 
-        for (int coin : coins) {
-            for (int t = coin; t <= amount; t++) {
-                dp[t] = min(dp[t], 1 + dp[t - coin]);
-            }
+        if(dp[amount]!=-1) return dp[amount];
+
+        int count=1e9;
+
+        for(int coin: coins)
+        {
+            int res=solve(coins, amount-coin, dp);
+            count=min(count, res+1);
         }
 
-        return (dp[amount] >= 1e9) ? -1 : dp[amount];
+        return dp[amount]=count;
+    }
+
+
+
+    int coinChange(vector<int>& coins, int amount) {
+        vector<int>dp(amount+1,-1);
+        int ans=solve(coins, amount, dp);
+
+        if(ans==1e9) return -1;
+        return ans;
+
     }
 };
